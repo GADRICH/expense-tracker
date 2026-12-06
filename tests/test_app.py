@@ -120,3 +120,13 @@ def test_every_post_form_has_csrf_token(client):
     for f in forms:
         if 'method="post"' in f.split(">")[0]:
             assert 'name="csrf_token"' in f.split("</form>")[0]
+
+def test_every_post_form_has_csrf_token(client):
+    register(client)
+    client.post("/demo")
+    html = client.get("/").data.decode()
+    forms = html.split("<form")[1:]
+    assert forms
+    for f in forms:
+        if 'method="post"' in f.split(">")[0]:
+            assert 'name="csrf_token"' in f.split("</form>")[0]

@@ -1,7 +1,7 @@
 import re
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
-from flask_login import current_user, login_user, logout_user, login_required
+from flask_login import current_user, login_required, login_user, logout_user
 
 from .extensions import db, limiter
 from .models import User
@@ -52,4 +52,5 @@ def login():
 @login_required
 def logout():
     logout_user()
-    return redirect(url_for("auth.login"))
+    flash("You've been logged out.")
+    return redirect(url_for("main.index"))

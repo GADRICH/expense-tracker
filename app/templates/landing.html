@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block wrapclass %}wrap auth{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='landing-fx.css') }}">
+    <div class="land">
+        <a class="skip" href="#main">Skip to content</a>
+        <header class="l-nav">
+            <a class="l-brand" href="{{ url_for('main.index') }}">Spendly</a>
+            <nav class="l-links" aria-label="Account">
+                <button class="icon-btn"
+                        id="theme"
+                        type="button"
+                        aria-label="Switch theme"
+                        title="Switch theme">◐</button>
+                <a href="{{ url_for('auth.login') }}">Log in</a>
+                <a class="btn pri" href="{{ url_for('auth.register') }}">Create account</a>
+            </nav>
+        </header>
+        <main id="main" class="l-in">
+            <section class="hero2">
+                <div class="hero-art" aria-hidden="true">
+                    <svg viewBox="0 0 800 800" focusable="false">
+                        <g class="whole">
+                        <g>
+                        {% for i in range(1, 49) %}<circle cx="368" cy="400" r="{{ i * 8 }}" />{% endfor %}
+                        </g>
+                        <g class="g2">
+                        {% for i in range(1, 49) %}<circle cx="432" cy="400" r="{{ i * 8 }}" />{% endfor %}
+                        </g>
+                        </g>
+                    </svg>
+                </div>
+                <div>
+                    <span class="eyebrow2">Personal expense tracker</span>
+                    <h1 data-split>See where the money went while there’s still month left.</h1>
+                    <p class="lead reveal" style="--i:5">Spendly is a small, quiet expense tracker. Log what you spend, set one budget for the month, and get a clear warning before you pass it. You type everything in yourself, so there is no bank linking and nothing to connect.</p>
+                    <div class="cta reveal" style="--i:6">
+                        <a class="btn pri"
+                           href="{{ url_for('auth.register') }}">Create an account <span class="arr"
+                                                                                         aria-hidden="true">→</span></a>
+                        <a class="textlink" href="{{ url_for('auth.login') }}">Log in</a>
+                    </div>
+                    <p class="fine reveal" style="--i:7">Takes about a minute. Works on your phone.</p>
+                </div>
+                <div class="ledger-wrap reveal" style="--i:3">
+                    <div class="chip2 c1" aria-hidden="true"><i></i>Food · ₦2,400 added</div>
+                    <figure class="ledger"
+                            aria-label="Example of the Spendly dashboard, using sample data">
+                        <div class="lg-head"><span>December 2026</span><span class="lg-tag">Sample data</span></div>
+                        <div class="lg-total"><small>Spent this month</small><b class="lg-count"
+                                                                                data-to="186400">₦186,400.00</b></div>
+                        <div class="lg-bar" role="img" aria-label="53 percent of budget used">
+                            <i style="width:53%"></i>
+                        </div>
+                        <div class="lg-meta"><span>53% of ₦350,000.00</span><span>₦163,600.00 left</span></div>
+                        <ul class="lg-rows">
+                            <li style="--i:0"><span>Rent</span><span class="fill"></span><span>₦120,000.00</span></li>
+                            <li style="--i:1"><span>Food</span><span class="fill"></span><span>₦38,500.00</span></li>
+                            <li style="--i:2"><span>Transport</span><span class="fill"></span><span>₦14,200.00</span></li>
+                            <li style="--i:3"><span>Utilities</span><span class="fill"></span><span>₦13,700.00</span></li>
+                        </ul>
+                    </figure>
+                    <div class="chip2 c2 warn" aria-hidden="true"><i></i>Alert at 80% of budget</div>
+                </div>
+            </section>
+            <div class="ticker" aria-label="Examples of things you can track">
+                <div class="tk-track">
+                    {% set cats = [
+                        "Rent",
+                        "Food",
+                        "Transport",
+                        "Airtime and data",
+                        "School fees",
+                        "Generator fuel",
+                        "Groceries",
+                        "Utilities",
+                        "Health",
+                        "Savings"
+                    ] %}
+                    {% for c in cats %}<span>{{ c }}</span>{% endfor %}
+                    {% for c in cats %}<span aria-hidden="true">{{ c }}</span>{% endfor %}
+                </div>
+            </div>
+            <section class="sec">
+                <h2 data-reveal>How a month goes</h2>
+                <ol class="steps">
+                    <li data-reveal>
+                        <span class="n">01</span>
+                        <h3>Log it when you spend it</h3>
+                        <p>Amount, category, and a note if you want one. Pick today or an earlier day. Future dates are blocked, so your totals stay honest.</p>
+                    </li>
+                    <li data-reveal style="--d:.12s">
+                        <span class="n">02</span>
+                        <h3>Set one budget</h3>
+                        <p>A single number for the month. The page turns amber at 80% and red, with a clear message, once you pass it.</p>
+                    </li>
+                    <li data-reveal style="--d:.24s">
+                        <span class="n">03</span>
+                        <h3>Look back, then start fresh</h3>
+                        <p>See the last six months and the running total for this one. Export a month to CSV, or clear it and start again.</p>
+                    </li>
+                </ol>
+            </section>
+            <section class="sec">
+                <h2 data-reveal>What’s inside</h2>
+                <dl class="feats">
+                    <div data-reveal>
+                        <dt>Budget alerts</dt>
+                        <dd>
+                            Amber at 80% of your budget. Red, with a banner, when you go over.
+                        </dd>
+                    </div>
+                    <div data-reveal style="--d:.1s">
+                        <dt>Charts that answer questions</dt>
+                        <dd>
+                            Spending by category, the last six months, and the running total for the current month.
+                        </dd>
+                    </div>
+                    <div data-reveal>
+                        <dt>Search and filters</dt>
+                        <dd>
+                            Find any expense by note or category, and narrow a month down in one click.
+                        </dd>
+                    </div>
+                    <div data-reveal style="--d:.1s">
+                        <dt>Your data, your account</dt>
+                        <dd>
+                            Export any month to CSV. Each account only ever sees its own expenses.
+                        </dd>
+                    </div>
+                    <div data-reveal>
+                        <dt>Quick to use</dt>
+                        <dd>
+                            Press N to add an expense and / to search. Works the same on a phone.
+                        </dd>
+                    </div>
+                    <div data-reveal style="--d:.1s">
+                        <dt>Light and dark</dt>
+                        <dd>
+                            Follows your device setting, with a switch if you prefer the other one.
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+            <section class="sec band" data-reveal>
+                <div>
+                    <h2>Start with this month.</h2>
+                    <p class="lead">Add your first expense in under a minute.</p>
+                </div>
+                <a class="btn pri"
+                   href="{{ url_for('auth.register') }}">Create an account <span class="arr"
+                                                                                 aria-hidden="true">→</span></a>
+            </section>
+        </main>
+        <footer class="l-foot l-in">
+            <span>Spendly is a portfolio project built with Flask and SQLite, running in Docker on AWS.</span>
+            <a href="{{ url_for('auth.login') }}">Log in</a>
+        </footer>
+    </div>
+    <script src="{{ url_for('static', filename='landing.js') }}" defer></script>
+{% endblock %}

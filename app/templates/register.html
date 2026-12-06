@@ -1,45 +1,59 @@
 {% extends "base.html" %}
 {% block wrapclass %}wrap auth{% endblock %}
 {% block header %}{% endblock %}
+{% block toasts %}{% endblock %}
 {% block content %}
-  <div class="auth-shell">
-    <aside class="auth-art">
-      <span class="brand"><span class="logo">₦</span>Spendly</span>
-      <div>
-        <h2>Know where every naira goes.</h2>
-        <ul>
-          <li>✓ Monthly budgets with live progress</li>
-          <li>✓ Clear charts and trends</li>
-          <li>✓ Private to your account, export any time</li>
-        </ul>
-      </div>
-      <span style="opacity:.6">Built with Flask · Docker · AWS</span>
-    </aside>
-    <main class="auth-card">
-      <form method="post">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <h1 style="margin-bottom:.3rem">Create your account</h1>
-        <p class="mut">Start tracking in a minute</p>
-        <p>
-          <input name="username"
-                 placeholder="Username"
+  <div class="land">
+    <header class="l-nav">
+      <a class="l-brand" href="{{ url_for('main.index') }}">Spendly</a>
+      <nav class="l-links">
+        <button class="icon-btn"
+                id="theme"
+                type="button"
+                aria-label="Switch theme"
+                title="Switch theme">◐</button>
+      </nav>
+    </header>
+    <main class="a-main">
+      <section class="a-card reveal">
+        <h1>Create your account</h1>
+        <p class="mut">It takes about a minute. No email needed.</p>
+        {% for m in get_flashed_messages() %}<div class="notice" role="alert">{{ m }}</div>{% endfor %}
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="username">Username</label>
+          <input id="username"
+                 name="username"
                  autocomplete="username"
+                 autocapitalize="none"
+                 spellcheck="false"
+                 minlength="3"
+                 maxlength="30"
+                 pattern="[A-Za-z0-9_]+"
+                 title="Letters, numbers and underscores only"
                  required
                  autofocus>
-        </p>
-        <p>
-          <input name="password"
-                 type="password"
-                 placeholder="Password (8+ characters)"
-                 autocomplete="new-password"
-                 required>
-        </p>
-        <button class="btn pri"
-                style="width:100%;
-                       justify-content:center;
-                       padding:.8rem">Create your account</button>
-        <p class="mut">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
-      </form>
+          <span class="hint">3 to 30 characters: letters, numbers or underscores.</span>
+          <label for="password">Password</label>
+          <div class="pw">
+            <input id="password"
+                   name="password"
+                   type="password"
+                   autocomplete="new-password"
+                   minlength="8"
+                   maxlength="128"
+                   required>
+            <button type="button"
+                    class="pw-toggle"
+                    data-toggle="password"
+                    aria-label="Show password">Show</button>
+          </div>
+          <span class="hint">At least 8 characters.</span>
+          <button class="btn pri block">Create account</button>
+        </form>
+        <p class="a-alt">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+      </section>
     </main>
   </div>
+  <script src="{{ url_for('static', filename='auth.js') }}" defer></script>
 {% endblock %}

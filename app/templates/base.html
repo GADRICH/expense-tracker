@@ -9,6 +9,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;600;700;800&display=swap"
           rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='landing.css') }}">
     <script src="{{ url_for('static', filename='theme.js') }}"></script>
   </head>
   <body>
@@ -35,8 +37,6 @@
       {% endblock %}
       {% block content %}{% endblock %}
     </div>
-    <div class="toasts"
-         role="status"
-         aria-live="polite">{% for m in get_flashed_messages() %}<div class="toast">{{ m }}</div>{% endfor %}</div>
+    {% block toasts %}<div class="toasts" role="status" aria-live="polite">{% for m in get_flashed_messages() %}<div class="toast">{{ m }}</div>{% endfor %}</div>{% endblock %}
   </body>
 </html>

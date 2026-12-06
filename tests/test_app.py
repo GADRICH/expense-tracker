@@ -14,14 +14,14 @@ def test_health(client):
 
 
 def test_dashboard_requires_login(client):
-    r = client.get("/")
+    r = client.get("/api/expenses")
     assert r.status_code == 302 and "/login" in r.headers["Location"]
 
 
 def test_register_login_logout(client):
     assert b"Spent in" in register(client).data
     client.post("/logout")
-    assert client.get("/").status_code == 302
+    assert client.get("/api/expenses").status_code == 302
     r = client.post("/login", data={"username": "ALICE", "password": "password123"}, follow_redirects=True)
     assert b"Spent in" in r.data
 
@@ -145,6 +145,13 @@ def test_greeting_shown(client):
                                    or b"Good evening" in r.data or b"Good night" in r.data)
 
 
+def test_confirmation_card_is_rendered(client):
+    register(client)
+    add_expense(client)
+    html = client.get("/").data.decode()
+    assert 'id="confirm"' in html and 'data-title="Delete this expense?"' in html
+
+
 def test_csv_export_and_formula_guard(client):
     register(client)
     add_expense(client, note="=HYPERLINK(1)")
@@ -193,3 +200,28 @@ def test_every_post_form_has_csrf_token(client):
     for f in forms:
         if 'method="post"' in f.split(">")[0]:
             assert 'name="csrf_token"' in f.split("</form>")[0]
+
+
+def test_landing_page_for_visitors(client):
+    r = client.get("/")
+    assert r.status_code == 200
+    assert b"Create an account" in r.data and b"Log in" in r.data
+    assert b"Spent in" not in r.data
+
+
+def test_logged_in_users_see_dashboard_not_landing(client):
+    register(client)
+    r = client.get("/")
+    assert b"Spent in" in r.data and b"Start with this month" not in r.data
+
+
+def test_logout_returns_to_landing_with_message(client):
+    register(client)
+    r = client.post("/logout", follow_redirects=True)
+    assert b"logged out" in r.data and b"Create an account" in r.data
+
+
+def test_auth_pages_show_errors_inline(client):
+    r = client.post("/login", data={"username": "x", "password": "y"})
+    assert b'class="notice"' in r.data and b"Incorrect username or password" in r.data
+    assert b'class="toasts"' not in r.data

@@ -111,8 +111,9 @@ def health():
 
 
 @bp.route("/")
-@login_required
 def index():
+    if not current_user.is_authenticated:
+        return render_template("landing.html")
     today = local_today()
     this_month = today.replace(day=1)
     ms = min(parse_month(request.args.get("m", "")), this_month)  # no browsing the future

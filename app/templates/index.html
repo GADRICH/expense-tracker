@@ -32,7 +32,9 @@
         <a class="btn sm" href="#transactions">Review &amp; delete</a>
         <form method="post"
               action="{{ url_for('main.reset_month') }}"
-              data-confirm="Delete ALL expenses in {{ ms.strftime('%B %Y') }} and start again? This cannot be undone.">
+              data-title="Start {{ ms.strftime('%B') }} again?"
+              data-confirm="Every expense in {{ ms.strftime('%B %Y') }} will be permanently deleted. This cannot be undone."
+              data-yes="Delete everything">
           {{ tok }}
           <input type="hidden"
                  name="m"
@@ -160,7 +162,9 @@
                             data-e='{{ {"id":e.id,"amount":e.amount,"category":e.category,"note":e.note or "","date":e.date.isoformat()}|tojson|forceescape }}'>✎</button>
                     <form method="post"
                           action="{{ url_for('main.delete', expense_id=e.id) }}"
-                          data-confirm="Delete this expense?">
+                          data-title="Delete this expense?"
+                          data-confirm="{{ e.category }}, {{ e.amount|naira }} will be permanently removed."
+                          data-yes="Delete">
                       {{ tok }}<button class="icon-btn bad" aria-label="Delete" title="Delete">✕</button>
                     </form>
                   </div>
@@ -213,6 +217,15 @@
                     data-action="close">Cancel</button><button class="btn pri">Save expense</button>
           </div>
         </form>
+      </dialog>
+      <dialog id="confirm" class="confirm" aria-labelledby="cf-title">
+        <div class="cf-icon" aria-hidden="true">⚠️</div>
+        <h2 id="cf-title">Are you sure?</h2>
+        <p id="cf-msg" class="mut"></p>
+        <div class="row cf-btns">
+          <button type="button" class="btn" id="cf-no">Cancel</button>
+          <button type="button" class="btn danger" id="cf-yes">Delete</button>
+        </div>
       </dialog>
       <script id="chart-data" type="application/json">{{ {"cat": by_cat, "colors": colors, "tl": trend_labels, "tv": trend_values, "run": running, "total": total, "budget": budget, "state": state}|tojson }}</script>
       <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>

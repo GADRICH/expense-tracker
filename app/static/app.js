@@ -33,15 +33,48 @@ document.addEventListener("click", (ev) => {
   else if (el.dataset.action === "add") openForm();
   else if (el.dataset.action === "close") dlg.close();
 });
-dlg?.addEventListener("click", (ev) => {
-  if (ev.target === dlg) dlg.close();
-});
+document.querySelectorAll("dialog").forEach((d) =>
+  d.addEventListener("click", (ev) => {
+    if (ev.target === d) d.close();
+  }),
+);
+
+// custom confirmation card (replaces the browser's confirm popup)
+const cdlg = $("confirm");
+let pending = null;
 document.addEventListener("submit", (ev) => {
-  const msg = ev.target.dataset.confirm;
-  if (msg && !confirm(msg)) ev.preventDefault();
+  const f = ev.target,
+    msg = f.dataset.confirm;
+  if (!msg || f.dataset.ok === "1") return; // no confirmation needed, or already confirmed
+  if (!cdlg) {
+    if (!confirm(msg)) ev.preventDefault();
+    return;
+  }
+  ev.preventDefault();
+  pending = f;
+  $("cf-title").textContent = f.dataset.title || "Are you sure?";
+  $("cf-msg").textContent = msg;
+  $("cf-yes").textContent = f.dataset.yes || "Delete";
+  cdlg.showModal();
+  $("cf-no").focus();
 });
+if (cdlg) {
+  $("cf-no").onclick = () => cdlg.close();
+  $("cf-yes").onclick = () => {
+    const f = pending;
+    cdlg.close();
+    if (f) {
+      f.dataset.ok = "1";
+      f.requestSubmit();
+    }
+  };
+  cdlg.addEventListener("close", () => {
+    pending = null;
+  });
+}
 document.addEventListener("keydown", (ev) => {
-  if (ev.metaKey || ev.ctrlKey || ev.altKey || !dlg || dlg.open) return;
+  if (ev.metaKey || ev.ctrlKey || ev.altKey || !dlg || dlg.open || cdlg?.open)
+    return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
   if (ev.key === "n") {
     ev.preventDefault();

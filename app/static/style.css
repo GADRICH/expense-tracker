@@ -770,3 +770,29 @@ dialog label {
   border-color: var(--bad);
   color: #fff;
 }
+/* ---- confirmation card ---- */
+.confirm {
+  width: min(400px, 92vw);
+  text-align: center;
+  padding: 1.8rem 1.5rem 1.4rem;
+}
+.cf-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 0.9rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  background: color-mix(in srgb, var(--bad) 15%, transparent);
+}
+.confirm p {
+  margin: 0.5rem 0 1.4rem;
+}
+.cf-btns {
+  justify-content: center;
+}
+.cf-btns .btn {
+  min-width: 120px;
+  justify-content: center;
+}

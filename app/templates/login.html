@@ -1,12 +1,45 @@
 {% extends "base.html" %}
+{% block wrapclass %}wrap auth{% endblock %}
+{% block header %}{% endblock %}
 {% block content %}
-<div class="panel auth">
-  <h2>Log in</h2>
-  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <p><input name="username" placeholder="Username" required autofocus></p>
-    <p><input name="password" type="password" placeholder="Password" required></p>
-    <button class="btn pri" style="width:100%">Log in</button>
-  </form>
-  <p class="mut">Don't have an account? <a href="{{ url_for('auth.register') }}">Create one</a></p>
-</div>
+  <div class="auth-shell">
+    <aside class="auth-art">
+      <span class="brand"><span class="logo">₦</span>Spendly</span>
+      <div>
+        <h2>Know where every naira goes.</h2>
+        <ul>
+          <li>✓ Monthly budgets with live progress</li>
+          <li>✓ Clear charts and trends</li>
+          <li>✓ Private to your account, export any time</li>
+        </ul>
+      </div>
+      <span style="opacity:.6">Built with Flask · Docker · AWS</span>
+    </aside>
+    <main class="auth-card">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h1 style="margin-bottom:.3rem">Log in</h1>
+        <p class="mut">Welcome back</p>
+        <p>
+          <input name="username"
+                 placeholder="Username"
+                 autocomplete="username"
+                 required
+                 autofocus>
+        </p>
+        <p>
+          <input name="password"
+                 type="password"
+                 placeholder="Password"
+                 autocomplete="current-password"
+                 required>
+        </p>
+        <button class="btn pri"
+                style="width:100%;
+                       justify-content:center;
+                       padding:.8rem">Log in</button>
+        <p class="mut">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+      </form>
+    </main>
+  </div>
 {% endblock %}

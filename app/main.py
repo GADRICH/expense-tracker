@@ -1,7 +1,10 @@
 import csv
 import io
+import os
 import random
-from datetime import date, timedelta
+import zlib
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from flask import Blueprint, Response, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -12,10 +15,60 @@ from .models import Expense
 
 bp = Blueprint("main", __name__)
 
+ALLOW_BACKDATING = True  # False = expenses can only be dated today
+WARN_AT = 80             # percent of budget that triggers the amber warning
+
+PALETTE = ["#16885F", "#E08A2E", "#3E74D6", "#C2487A", "#7B9A1E", "#7B61C9", "#1FA0B0", "#B5703A", "#D4503C", "#5B7083"]
+ICONS = {"food": "\U0001F35C", "groceries": "\U0001F6D2", "transport": "\U0001F68C", "rent": "\U0001F3E0",
+         "utilities": "\U0001F4A1", "entertainment": "\U0001F3AC", "health": "\U0001F48A",
+         "shopping": "\U0001F6CD\uFE0F", "education": "\U0001F4DA", "travel": "\u2708\uFE0F",
+         "savings": "\U0001F3E6"}
+
 
 @bp.app_template_filter("naira")
 def naira(v):
     return "\u20a6{:,.2f}".format(v or 0)
+
+
+@bp.app_template_filter("cat_color")
+def cat_color(name):
+    return PALETTE[zlib.crc32((name or "").lower().encode()) % len(PALETTE)]
+
+
+@bp.app_template_filter("cat_icon")
+def cat_icon(name):
+    return ICONS.get((name or "").lower(), "\U0001F3F7\uFE0F")
+
+
+def local_now():
+    try:
+        tz = ZoneInfo(os.environ.get("APP_TIMEZONE", "Africa/Lagos"))
+    except ZoneInfoNotFoundError:
+        tz = timezone.utc
+    return datetime.now(tz)
+
+
+def local_today():
+    return local_now().date()
+
+
+def greeting():
+    h = local_now().hour
+    if h < 5:
+        return "Good night"
+    if h < 12:
+        return "Good morning"
+    if h < 17:
+        return "Good afternoon"
+    return "Good evening"
+
+
+def day_label(d, today):
+    if d == today:
+        return "Today"
+    if d == today - timedelta(days=1):
+        return "Yesterday"
+    return d.strftime("%a %d %b")
 
 
 def parse_month(s):
@@ -23,7 +76,7 @@ def parse_month(s):
         y, m = map(int, s.split("-"))
         return date(y, m, 1)
     except (ValueError, AttributeError):
-        return date.today().replace(day=1)
+        return local_today().replace(day=1)
 
 
 def add_months(d, n):
@@ -43,7 +96,10 @@ def parse_expense(form):
         d = date.fromisoformat(form["date"])
     except (KeyError, ValueError):
         return None
-    if not 0 < amount <= 1_000_000_000 or d.year < 2000 or d > date.today() + timedelta(days=366):
+    today = local_today()
+    if not 0 < amount <= 1_000_000_000 or d.year < 2000 or d > today:
+        return None
+    if not ALLOW_BACKDATING and d != today:
         return None
     category = form.get("category", "").strip()[:50].title() or "Other"
     return amount, d, category, form.get("note", "").strip()[:200]
@@ -57,11 +113,12 @@ def health():
 @bp.route("/")
 @login_required
 def index():
-    ms = parse_month(request.args.get("m", ""))
+    today = local_today()
+    this_month = today.replace(day=1)
+    ms = min(parse_month(request.args.get("m", "")), this_month)  # no browsing the future
     me = add_months(ms, 1)
     q = request.args.get("q", "").strip()[:100]
     cat = request.args.get("cat", "")
-    today = date.today()
 
     rows = Expense.query.filter(Expense.user_id == current_user.id,
                                 Expense.date >= ms, Expense.date < me).all()
@@ -83,20 +140,33 @@ def index():
     for v in daily:
         run += v
         running.append(round(run, 2))
+    if ms == this_month:
+        running = running[:today.day]  # don't draw the line into the future
 
     shown = [e for e in sorted(rows, key=lambda e: (e.date, e.id), reverse=True)
              if (not cat or e.category == cat)
              and (not q or q.lower() in (e.note or "").lower() or q.lower() in e.category.lower())]
+    groups = []
+    for e in shown:
+        if not groups or groups[-1]["date"] != e.date:
+            groups.append({"date": e.date, "label": day_label(e.date, today), "total": 0, "items": []})
+        groups[-1]["items"].append(e)
+        groups[-1]["total"] += e.amount
+
     budget = current_user.budget or 0
+    pct_raw = total / budget * 100 if budget else 0
+    state = "over" if budget and total > budget else "warn" if budget and pct_raw >= WARN_AT else ""
     return render_template(
-        "index.html", expenses=shown, total=total, change=change, avg=total / days,
-        top=next(iter(by_cat), None), budget=budget,
-        pct=min(total / budget * 100, 100) if budget else 0, over=budget and total > budget,
+        "index.html", groups=groups, colors=[cat_color(c) for c in by_cat], expenses=shown,
+        total=total, change=change, avg=total / days, top=next(iter(by_cat), None),
+        budget=budget, pct=min(pct_raw, 100), state=state, over=state == "over",
         by_cat=by_cat, categories=list(by_cat),
         trend_labels=[d.strftime("%b") for d, _ in trend], trend_values=[v for _, v in trend],
         running=running, ms=ms, prev=add_months(ms, -1).strftime("%Y-%m"),
-        nxt=add_months(ms, 1).strftime("%Y-%m"), is_current=ms == today.replace(day=1),
-        q=q, cat=cat, today=today.isoformat())
+        nxt=add_months(ms, 1).strftime("%Y-%m"), is_current=ms == this_month,
+        q=q, cat=cat, today=today.isoformat(),
+        min_date="" if ALLOW_BACKDATING else today.isoformat(),
+        greeting=greeting(), today_label=f"{today:%A} {today.day} {today:%B}")
 
 
 @bp.route("/save", methods=["POST"])
@@ -104,15 +174,20 @@ def index():
 def save():
     parsed = parse_expense(request.form)
     if not parsed:
-        flash("Enter an amount above zero and a valid date.")
+        flash("Enter an amount above zero and a valid date (not in the future).")
         return redirect(url_for("main.index"))
+    amount, d, category, note = parsed
     eid = request.form.get("id", type=int)
     e = (Expense.query.filter_by(id=eid, user_id=current_user.id).first_or_404()
          if eid else Expense(user_id=current_user.id))
-    e.amount, e.date, e.category, e.note = parsed
+    before = month_sum(d.replace(day=1))
+    e.amount, e.date, e.category, e.note = amount, d, category, note
     db.session.add(e)
     db.session.commit()
-    return redirect(url_for("main.index", m=e.date.strftime("%Y-%m")))
+    budget = current_user.budget or 0
+    if budget and before <= budget < month_sum(d.replace(day=1)):
+        flash(f"Budget exceeded for {d:%B}. Review your spending or start again.")
+    return redirect(url_for("main.index", m=d.strftime("%Y-%m")))
 
 
 @bp.route("/delete/<int:expense_id>", methods=["POST"])
@@ -122,6 +197,17 @@ def delete(expense_id):
     db.session.delete(e)
     db.session.commit()
     return redirect(url_for("main.index", m=e.date.strftime("%Y-%m")))
+
+
+@bp.route("/reset", methods=["POST"])
+@login_required
+def reset_month():
+    ms = parse_month(request.form.get("m", ""))
+    n = Expense.query.filter(Expense.user_id == current_user.id, Expense.date >= ms,
+                             Expense.date < add_months(ms, 1)).delete(synchronize_session=False)
+    db.session.commit()
+    flash(f"Started again: {n} expense(s) removed from {ms:%B %Y}.")
+    return redirect(url_for("main.index", m=ms.strftime("%Y-%m")))
 
 
 @bp.route("/budget", methods=["POST"])
@@ -142,17 +228,18 @@ def set_budget():
 @login_required
 @limiter.limit("5 per hour")
 def demo():
+    today = local_today()
     spec = {"Food": (1500, 9000, 22), "Transport": (500, 5000, 14), "Utilities": (8000, 25000, 2),
             "Entertainment": (3000, 15000, 4), "Health": (2000, 20000, 2),
             "Shopping": (5000, 40000, 4), "Rent": (120000, 120000, 1)}
-    first = add_months(date.today().replace(day=1), -5)
+    first = add_months(today.replace(day=1), -5)
     for i in range(6):
         ms = add_months(first, i)
         last = (add_months(ms, 1) - timedelta(days=1)).day
         for c, (lo, hi, n) in spec.items():
             for _ in range(n):
                 d = ms.replace(day=random.randint(1, last))
-                if d <= date.today():
+                if d <= today:
                     db.session.add(Expense(user_id=current_user.id, category=c, date=d,
                                            amount=round(random.uniform(lo, hi), -2), note=""))
     if not current_user.budget:

@@ -1,7 +1,12 @@
+from datetime import timedelta
+
 import pytest
 
 from app import create_app
+from app.main import local_today
 from conftest import BASE, add_expense, register
+
+MONTH = local_today().strftime("%Y-%m")
 
 
 def test_health(client):
@@ -49,11 +54,31 @@ def test_invalid_amounts_rejected(client, amount):
     assert client.get("/api/expenses").json == []
 
 
+def test_future_dates_rejected(client):
+    register(client)
+    tomorrow = (local_today() + timedelta(days=1)).isoformat()
+    r = add_expense(client, day=tomorrow)
+    assert b"not in the future" in r.data
+    assert client.get("/api/expenses").json == []
+
+
+def test_past_dates_allowed(client):
+    register(client)
+    add_expense(client, day=(local_today() - timedelta(days=1)).isoformat())
+    assert len(client.get("/api/expenses").json) == 1
+
+
+def test_future_month_is_clamped(client):
+    register(client)
+    r = client.get("/?m=2099-01")
+    assert r.status_code == 200 and b"2099" not in r.data
+
+
 def test_edit_expense(client):
     register(client)
     add_expense(client)
-    client.post("/save", data={"id": "1", "amount": "2000", "category": "Transport",
-                               "note": "Bus", "date": "2026-12-02"})
+    client.post("/save", data={"id": "1", "amount": "2000", "category": "Transport", "note": "Bus",
+                               "date": local_today().isoformat()})
     item = client.get("/api/expenses").json[0]
     assert item["amount"] == 2000 and item["category"] == "Transport"
 
@@ -65,7 +90,9 @@ def test_users_cannot_touch_each_others_data(app, client):
     register(bob, "bob")
     assert bob.get("/api/expenses").json == []
     assert bob.post("/delete/1").status_code == 404
-    assert bob.post("/save", data={"id": "1", "amount": "1", "category": "x", "date": "2026-12-01"}).status_code == 404
+    assert bob.post("/save", data={"id": "1", "amount": "1", "category": "x",
+                                   "date": local_today().isoformat()}).status_code == 404
+    bob.post("/reset", data={"m": MONTH})
     assert len(client.get("/api/expenses").json) == 1
 
 
@@ -81,10 +108,47 @@ def test_budget(client):
     assert b"250,000.00" in client.post("/budget", data={"budget": "250000"}, follow_redirects=True).data
 
 
+def test_budget_exceeded_message_and_actions(client):
+    register(client)
+    client.post("/budget", data={"budget": "1000"})
+    r = add_expense(client, amount="1500")
+    assert b"Budget exceeded" in r.data
+    assert b"Start again" in r.data and b"Review" in r.data
+
+
+def test_budget_warning_before_exceeding(client):
+    register(client)
+    client.post("/budget", data={"budget": "1000"})
+    r = add_expense(client, amount="850")
+    assert b"Heads up" in r.data and b"Budget exceeded" not in r.data
+
+
+def test_no_alert_under_budget(client):
+    register(client)
+    client.post("/budget", data={"budget": "100000"})
+    r = add_expense(client, amount="500")
+    assert b"Budget exceeded" not in r.data and b"Heads up" not in r.data
+
+
+def test_start_again_clears_the_month(client):
+    register(client)
+    add_expense(client)
+    add_expense(client, note="Second")
+    r = client.post("/reset", data={"m": MONTH}, follow_redirects=True)
+    assert b"Started again" in r.data
+    assert client.get("/api/expenses").json == []
+
+
+def test_greeting_shown(client):
+    r = register(client, "alice")
+    assert b"Alice" in r.data and (b"Good morning" in r.data or b"Good afternoon" in r.data
+                                   or b"Good evening" in r.data or b"Good night" in r.data)
+
+
 def test_csv_export_and_formula_guard(client):
     register(client)
     add_expense(client, note="=HYPERLINK(1)")
-    r = client.get("/export.csv?m=2026-12")
+    r = client.get(f"/export.csv?m={MONTH}")
     assert r.mimetype == "text/csv" and b"'=HYPERLINK(1)" in r.data
 
 
@@ -111,19 +175,18 @@ def test_secret_key_required(monkeypatch):
     with pytest.raises(RuntimeError):
         create_app({"SQLALCHEMY_DATABASE_URI": "sqlite://"})
 
-def test_every_post_form_has_csrf_token(client):
+
+def test_dashboard_groups_icons_and_colours(client):
     register(client)
-    client.post("/demo")
+    add_expense(client, category="food")
     html = client.get("/").data.decode()
-    forms = html.split("<form")[1:]
-    assert forms
-    for f in forms:
-        if 'method="post"' in f.split(">")[0]:
-            assert 'name="csrf_token"' in f.split("</form>")[0]
+    assert "\U0001F35C" in html and "Today" in html and "--c:#" in html
+
 
 def test_every_post_form_has_csrf_token(client):
     register(client)
-    client.post("/demo")
+    client.post("/budget", data={"budget": "1000"})
+    add_expense(client, amount="1500")  # makes the "Start again" form appear
     html = client.get("/").data.decode()
     forms = html.split("<form")[1:]
     assert forms

@@ -3,25 +3,40 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>Spendly – Expense Tracker</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;600;700;800&display=swap"
           rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="{{ url_for('static', filename='theme.js') }}"></script>
   </head>
   <body>
-    <div class="wrap">
-      <header>
-        <span class="brand">Spendly</span>
-        <div class="row">
-          <button class="btn sm" id="theme" type="button">Switch theme</button>
-        {% if current_user.is_authenticated %}<span class="mut">{{ current_user.username }}</span>
-        <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm">Log out</button></form>{% endif %}
+    <div class="{% block wrapclass %}wrap{% endblock %}">
+      {% block header %}
+        <header class="top">
+          <span class="brand"><span class="logo">₦</span>Spendly</span>
+          <div class="row">
+            <button class="icon-btn"
+                    id="theme"
+                    type="button"
+                    aria-label="Switch theme"
+                    title="Switch theme">◐</button>
+            {% if current_user.is_authenticated %}
+              <span class="avatar" title="{{ current_user.username }}">{{ current_user.username[0] }}</span>
+              <form method="post" action="{{ url_for('auth.logout') }}">
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}"><button class="btn sm">Log out</button>
+              </form>
+            {% endif %}
+          </div>
+        </header>
+      {% endblock %}
+      {% block content %}{% endblock %}
     </div>
-  </header>
-  {% for m in get_flashed_messages() %}<div class="flash" role="status">{{ m }}</div>{% endfor %}
-  {% block content %}{% endblock %}
-</div>
-</body>
+    <div class="toasts"
+         role="status"
+         aria-live="polite">{% for m in get_flashed_messages() %}<div class="toast">{{ m }}</div>{% endfor %}</div>
+  </body>
 </html>

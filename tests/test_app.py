@@ -206,8 +206,7 @@ def test_landing_page_for_visitors(client):
     r = client.get("/")
     assert r.status_code == 200
     assert b"Create an account" in r.data and b"Log in" in r.data
-    assert b"Spent in" not in r.data
-
+    assert b'id="chart-data"' not in r.data  # that element only exists on the dashboard
 
 def test_logged_in_users_see_dashboard_not_landing(client):
     register(client)

@@ -1,0 +1,67 @@
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='landing-phone.css') }}">
+<section class="sec phone-sec">
+    <div data-reveal>
+        <h2>Made for the moment you pay.</h2>
+        <p class="lead">The page reshapes itself for small screens, and a + button stays under your thumb. Add an expense right when you pay for it, then get on with your day.</p>
+        <ul class="ticks">
+            <li>One short form: amount, category, date, optional note.</li>
+            <li>Nothing to install. It runs in your browser.</li>
+            <li>Your budget and totals update the moment you save.</li>
+        </ul>
+    </div>
+    <div class="phone-wrap" data-reveal style="--d:.15s">
+        <svg class="phone"
+             viewBox="0 0 300 600"
+             role="img"
+             aria-label="Illustration of the Spendly dashboard on a phone, using sample data">
+            <defs>
+            <linearGradient id="phHero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F7A55" /><stop offset=".65" stop-color="#0A3F2F" /><stop offset="1" stop-color="#08271E" /></linearGradient>
+            <clipPath id="phScreen"><rect x="12" y="12" width="276" height="576" rx="34" /></clipPath>
+            </defs>
+            <rect x="2" y="2" width="296" height="596" rx="46" fill="#16130E" stroke="#3A352B" stroke-width="2" />
+            <g clip-path="url(#phScreen)" font-family="Manrope,system-ui,sans-serif">
+            <rect x="12" y="12" width="276" height="576" fill="#F3F6F2" />
+            <text x="34" y="44" font-size="11" font-weight="800" fill="#0E1E17">9:41</text>
+            <rect x="118" y="20" width="64" height="18" rx="9" fill="#16130E" />
+            <text x="28" y="82" font-size="15" font-weight="800" fill="#0E1E17">Good evening, Ada</text>
+            <text x="28" y="99" font-size="10.5" fill="#66776D">Sunday 6 December</text>
+            <rect x="22" y="114" width="256" height="148" rx="18" fill="url(#phHero)" />
+            <text x="40" y="142" font-size="10.5" font-weight="600" fill="#fff" opacity=".75">Spent in December</text>
+            <text x="40" y="178" font-size="28" font-weight="600" fill="#fff" font-family="Fraunces,Georgia,serif">₦186,400.00</text>
+            <text x="40" y="198" font-size="10.5" fill="#fff" opacity=".85">₦163,600.00 left of ₦350,000.00</text>
+            <rect x="40" y="214" width="220" height="8" rx="4" fill="#fff" opacity=".18" />
+            <rect x="40" y="214" width="117" height="8" rx="4" fill="#8CF5C8" />
+            <text x="40" y="244" font-size="10" fill="#fff" opacity=".75">53% of budget used</text>
+            <text x="28" y="294" font-size="9.5" font-weight="800" fill="#66776D" letter-spacing=".8">TODAY</text>
+            <g transform="translate(0,308)">
+            <rect x="22" width="256" height="44" rx="14" fill="#fff" />
+            <circle cx="46" cy="22" r="14" fill="#16885F" opacity=".16" /><text x="46" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#16885F">F</text>
+            <text x="70" y="20" font-size="12.5" font-weight="800" fill="#0E1E17">Food</text><text x="70" y="34" font-size="10" fill="#66776D">Lunch</text>
+            <text x="262" y="26" text-anchor="end" font-size="12.5" font-weight="800" fill="#0E1E17">₦2,400.00</text>
+            </g>
+            <g transform="translate(0,360)">
+            <rect x="22" width="256" height="44" rx="14" fill="#fff" />
+            <circle cx="46" cy="22" r="14" fill="#3E74D6" opacity=".16" /><text x="46" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#3E74D6">T</text>
+            <text x="70" y="20" font-size="12.5" font-weight="800" fill="#0E1E17">Transport</text><text x="70" y="34" font-size="10" fill="#66776D">Bus fare</text>
+            <text x="262" y="26" text-anchor="end" font-size="12.5" font-weight="800" fill="#0E1E17">₦800.00</text>
+            </g>
+            <g transform="translate(0,412)">
+            <rect x="22" width="256" height="44" rx="14" fill="#fff" />
+            <circle cx="46" cy="22" r="14" fill="#E08A2E" opacity=".16" /><text x="46" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#E08A2E">A</text>
+            <text x="70" y="20" font-size="12.5" font-weight="800" fill="#0E1E17">Airtime</text><text x="70" y="34" font-size="10" fill="#66776D">Data bundle</text>
+            <text x="262" y="26" text-anchor="end" font-size="12.5" font-weight="800" fill="#0E1E17">₦1,000.00</text>
+            </g>
+            <g transform="translate(0,464)">
+            <rect x="22" width="256" height="44" rx="14" fill="#fff" />
+            <circle cx="46" cy="22" r="14" fill="#7B61C9" opacity=".16" /><text x="46" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#7B61C9">G</text>
+            <text x="70" y="20" font-size="12.5" font-weight="800" fill="#0E1E17">Groceries</text><text x="70" y="34" font-size="10" fill="#66776D">Market</text>
+            <text x="262" y="26" text-anchor="end" font-size="12.5" font-weight="800" fill="#0E1E17">₦6,500.00</text>
+            </g>
+            <circle cx="252" cy="548" r="26" fill="#1FA673" />
+            <path d="M252 536v24M240 548h24" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+            <rect x="110" y="578" width="80" height="4" rx="2" fill="#0E1E17" opacity=".8" />
+            </g>
+        </svg>
+    </div>
+</section>

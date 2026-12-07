@@ -1,0 +1,50 @@
+/* ---- top nav: one tidy row on small phones ---- */
+.l-nav {
+  gap: 1rem;
+}
+.l-brand {
+  flex: none;
+}
+.l-links {
+  flex-wrap: nowrap;
+}
+.l-links a,
+.l-links .btn {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .l-nav {
+    padding: 1rem;
+    gap: 0.6rem;
+  }
+  .l-brand {
+    font-size: 1.3rem;
+  }
+  .l-links {
+    gap: 0.7rem;
+  }
+  .land .l-links .icon-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 1.05rem;
+  }
+  .l-links a:not(.btn) {
+    font-size: 0.9rem;
+  }
+  .land .l-links .btn.pri {
+    padding: 0.5rem 0.85rem;
+    font-size: 0.85rem;
+  }
+}
+@media (max-width: 380px) {
+  .l-brand {
+    font-size: 1.2rem;
+  }
+  .l-links {
+    gap: 0.5rem;
+  }
+  .land .l-links .btn.pri {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.8rem;
+  }
+}

@@ -16,6 +16,8 @@
     </header>
     <main class="a-main">
       <section class="a-card reveal">
+        <p style="margin:0 0 1.3rem;font-size:.9rem"><a class="textlink"
+                                                        href="{{ url_for('main.index') }}">← Back to home</a></p>
         <h1>Welcome back</h1>
         <p class="mut">Log in to see this month’s spending.</p>
         {% for m in get_flashed_messages() %}<div class="notice" role="alert">{{ m }}</div>{% endfor %}

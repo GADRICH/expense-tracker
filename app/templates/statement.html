@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block wrapclass %}wrap stmt{% endblock %}
+{% block content %}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='statement.css') }}">
+    <div class="stmt-bar no-print"><a href="{{ url_for('main.index') }}">← Back to dashboard</a></div>
+    <form class="card stmt-controls no-print"
+          method="get"
+          action="{{ url_for('main.statement') }}">
+        <div class="field">
+            <label for="start">From</label>
+            <select id="start" name="start">{% for v, l in options %}<option value="{{ v }}"{% if v == start_key %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+        <div class="field">
+            <label for="end">To</label>
+            <select id="end" name="end">{% for v, l in options %}<option value="{{ v }}"{% if v == end_key %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+        <button class="btn pri">Update statement</button>
+        <button class="btn" type="button" data-print>Print or save as PDF</button>
+    </form>
+    <div class="chips stmt-presets no-print">
+        {% for label, ps, pe in presets %}<a class="chip {{ 'on' if ps == start_key and pe == end_key }}"
+                                             href="{{ url_for('main.statement', start=ps, end=pe) }}">{{ label }}</a>{% endfor %}
+    </div>
+    <article class="paper">
+        <div class="p-top">
+            <div>
+                <div class="p-brand">Spendly</div>
+                <div class="p-sub">Statement of spending</div>
+            </div>
+            <dl class="p-meta">
+                <dt>Account holder</dt>
+                <dd>
+                    {{ current_user.username }}
+                </dd>
+                <dt>Statement period</dt>
+                <dd>
+                    {{ period }}
+                </dd>
+                <dt>Generated</dt>
+                <dd>
+                    {{ generated }}
+                </dd>
+                <dt>Reference</dt>
+                <dd>
+                    {{ reference }}
+                </dd>
+            </dl>
+        </div>
+        <section class="p-sum" aria-label="Summary">
+            <div><span>Total spent</span><b>{{ total|naira }}</b></div>
+            <div><span>Transactions</span><b>{{ count }}</b></div>
+            <div><span>Average per month</span><b>{{ avg|naira }}</b></div>
+            <div><span>Largest expense</span><b>{% if largest %}{{ largest.amount|naira }}{% else %}–{% endif %}</b></div>
+        </section>
+        <h2>Month by month</h2>
+        <div class="p-scroll">
+            <table class="p-table">
+                <thead><tr><th>Month</th><th class="n">Transactions</th><th class="n">Spent</th>{% if budget %}<th class="n">Of budget</th>{% endif %}</tr></thead>
+                <tbody>{% for sec in months %}<tr><td>{{ sec.label }}</td><td class="n">{{ sec.lines|length }}</td><td class="n">{{ sec.total|naira }}</td>{% if budget %}<td class="n">{{ sec.pct|round|int }}%</td>{% endif %}</tr>{% endfor %}</tbody>
+                <tfoot><tr><td>Total</td><td class="n">{{ count }}</td><td class="n">{{ total|naira }}</td>{% if budget %}<td></td>{% endif %}</tr></tfoot>
+            </table>
+        </div>
+        {% if budget %}<p class="p-note" style="margin-top:.6rem">Budget percentages use the account’s current monthly budget of {{ budget|naira }}.</p>{% endif %}
+        {% if by_cat %}
+            <h2>By category</h2>
+            <div class="p-scroll">
+                <table class="p-table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th class="n">Amount</th>
+                            <th class="n">Share</th>
+                        </tr>
+                    </thead>
+                    <tbody>{% for c, v in by_cat.items() %}<tr><td>{{ c }}</td><td class="n">{{ v|naira }}</td><td class="n">{{ (v / total * 100)|round(1) }}%</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        {% endif %}
+        <h2>Transactions</h2>
+        {% if count %}
+            <div class="p-scroll">
+                <table class="p-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th class="n">Amount</th>
+                            <th class="n">Running total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sec in months if sec.lines %}
+                            <tr class="mrow">
+                                <th colspan="5">{{ sec.label }}</th>
+                            </tr>
+                            {% for ln in sec.lines %}
+                                <tr>
+                                    <td class="n" style="text-align:left">{{ ln.e.date.strftime("%d %b %Y") }}</td>
+                                    <td>{{ ln.e.category }}</td>
+                                    <td>{{ ln.e.note }}</td>
+                                    <td class="n">{{ ln.e.amount|naira }}</td>
+                                    <td class="n">{{ ln.running|naira }}</td>
+                                </tr>
+                            {% endfor %}
+                            <tr class="sub">
+                                <td colspan="3">Total for {{ sec.label }}</td>
+                                <td class="n">{{ sec.total|naira }}</td>
+                                <td></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No expenses were recorded in this period.</p>
+        {% endif %}
+        <p class="p-note">This statement was generated by Spendly from expenses entered by the account holder. It has not been verified by a bank or any other third party. Amounts are in Nigerian naira (₦).</p>
+    </article>
+    <script src="{{ url_for('static', filename='statement.js') }}" defer></script>
+{% endblock %}

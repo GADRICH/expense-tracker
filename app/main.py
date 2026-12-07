@@ -272,3 +272,65 @@ def export():
 def api_expenses():
     items = Expense.query.filter_by(user_id=current_user.id).order_by(Expense.date.desc()).all()
     return jsonify([e.to_dict() for e in items])
+
+MAX_STATEMENT_MONTHS = 24
+
+
+def month_or_none(s):
+    try:
+        y, m = map(int, s.split("-"))
+        return date(y, m, 1)
+    except (ValueError, AttributeError):
+        return None
+
+
+def build_statement(rows, start, end, budget=0):
+    """Group expenses (sorted by date) into months, with running and category totals."""
+    months, index, m = [], {}, start
+    while m <= end:
+        sec = {"label": m.strftime("%B %Y"), "lines": [], "total": 0.0, "pct": None}
+        months.append(sec)
+        index[(m.year, m.month)] = sec
+        m = add_months(m, 1)
+    by_cat, run = {}, 0.0
+    for e in rows:
+        sec = index[(e.date.year, e.date.month)]
+        run += e.amount
+        sec["lines"].append({"e": e, "running": round(run, 2)})
+        sec["total"] += e.amount
+        by_cat[e.category] = by_cat.get(e.category, 0.0) + e.amount
+    if budget:
+        for sec in months:
+            sec["pct"] = sec["total"] / budget * 100
+    return {"months": months, "by_cat": dict(sorted(by_cat.items(), key=lambda kv: -kv[1])),
+            "total": run, "count": len(rows), "avg": run / len(months),
+            "largest": max(rows, key=lambda e: e.amount) if rows else None}
+
+
+@bp.route("/statement")
+@login_required
+def statement():
+    today = local_today()
+    this_month = today.replace(day=1)
+    end = min(month_or_none(request.args.get("end", "")) or this_month, this_month)
+    start = month_or_none(request.args.get("start", "")) or add_months(end, -2)
+    if start > end:
+        start, end = end, start
+    start = max(start, add_months(end, -(MAX_STATEMENT_MONTHS - 1)))
+    rows = (Expense.query.filter(Expense.user_id == current_user.id, Expense.date >= start,
+                                 Expense.date < add_months(end, 1))
+            .order_by(Expense.date, Expense.id).all())
+    budget = current_user.budget or 0
+    data = build_statement(rows, start, end, budget)
+    options = sorted({add_months(this_month, -i) for i in range(36)} | {start, end}, reverse=True)
+    presets = [("This month", this_month, this_month), ("Last 3 months", add_months(this_month, -2), this_month),
+               ("Last 6 months", add_months(this_month, -5), this_month),
+               ("Year to date", date(today.year, 1, 1), this_month)]
+    return render_template(
+        "statement.html", **data, budget=budget,
+        period=start.strftime("%B %Y") if start == end else f"{start:%B %Y} to {end:%B %Y}",
+        reference=f"SP-{current_user.id:05d}-{start:%Y%m}-{end:%Y%m}",
+        generated=local_now().strftime("%d %B %Y, %H:%M %Z"),
+        options=[(d.strftime("%Y-%m"), d.strftime("%B %Y")) for d in options],
+        presets=[(label, s.strftime("%Y-%m"), e.strftime("%Y-%m")) for label, s, e in presets],
+        start_key=start.strftime("%Y-%m"), end_key=end.strftime("%Y-%m"))

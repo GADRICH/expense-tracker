@@ -17,6 +17,7 @@
                                                                          aria-label="Next month">›</a>{% endif %}
     </div>
     <div class="row">
+      <a class="btn" href="{{ url_for('main.statement') }}">Statement</a>
       <a class="btn"
          href="{{ url_for('main.export', m=ms.strftime('%Y-%m')) }}">Export CSV</a>
       <button class="btn pri desk" data-action="add">+ Add expense <kbd>N</kbd></button>

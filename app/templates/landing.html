@@ -3,162 +3,224 @@
 {% block header %}{% endblock %}
 {% block content %}
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='landing-fx.css') }}">
-    <div class="land">
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Caveat:wght@500..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+    <div class="home">
         <a class="skip" href="#main">Skip to content</a>
-        <header class="l-nav">
-            <a class="l-brand" href="{{ url_for('main.index') }}">Spendly</a>
-            <nav class="l-links" aria-label="Account">
-                <button class="icon-btn"
-                        id="theme"
-                        type="button"
-                        aria-label="Switch theme"
-                        title="Switch theme">◐</button>
-                <a href="{{ url_for('auth.login') }}">Log in</a>
-                <a class="btn pri" href="{{ url_for('auth.register') }}">Create account</a>
+        <header class="hm-desk">
+            <nav class="hm-nav" aria-label="Main">
+                <a class="hm-brand" href="{{ url_for('main.index') }}">Spendly<i>.</i></a>
+                <div class="hm-links">
+                    <button class="hm-theme"
+                            id="theme"
+                            type="button"
+                            aria-label="Switch theme"
+                            title="Switch theme">◐</button>
+                    <a href="{{ url_for('auth.login') }}">Log in</a>
+                    <a class="hm-btn sm" href="{{ url_for('auth.register') }}">Create account</a>
+                </div>
             </nav>
-        </header>
-        <main id="main" class="l-in">
-            <section class="hero2">
-                <div class="hero-art" aria-hidden="true">
-                    <svg viewBox="0 0 800 800" focusable="false">
-                        <g class="whole">
-                        <g>
-                        {% for i in range(1, 49) %}<circle cx="368" cy="400" r="{{ i * 8 }}" />{% endfor %}
-                        </g>
-                        <g class="g2">
-                        {% for i in range(1, 49) %}<circle cx="432" cy="400" r="{{ i * 8 }}" />{% endfor %}
-                        </g>
-                        </g>
-                    </svg>
-                </div>
-                <div>
-                    <span class="eyebrow2">Personal expense tracker</span>
-                    <h1 data-split>See where the money went while there’s still month left.</h1>
-                    <p class="lead reveal" style="--i:5">Spendly is a small, quiet expense tracker. Log what you spend, set one budget for the month, and get a clear warning before you pass it. You type everything in yourself, so there is no bank linking and nothing to connect.</p>
-                    <div class="cta reveal" style="--i:6">
-                        <a class="btn pri"
-                           href="{{ url_for('auth.register') }}">Create an account <span class="arr"
-                                                                                         aria-hidden="true">→</span></a>
-                        <a class="textlink" href="{{ url_for('auth.login') }}">Log in</a>
+            <div class="hm-hero" id="main">
+                <div class="hero-copy">
+                    <p class="kicker">Personal cash book · page 1</p>
+                    <h1>Where did the money <span class="hl">go</span>?<span class="aside"
+                                                                             aria-hidden="true">(again.)</span></h1>
+                    <p class="hm-lead">Spendly is a notebook that does the adding up. Write down what you spend, set a budget for the month, and it tells you when you’re getting close. No bank login. No linking anything.</p>
+                    <div class="cta-row">
+                        <a class="hm-btn" href="{{ url_for('auth.register') }}">Create an account</a>
+                        <a class="hm-link" href="{{ url_for('auth.login') }}">I already have one</a>
                     </div>
-                    <p class="fine reveal" style="--i:7">Takes about a minute. Works on your phone.</p>
+                    <p class="note cta-note" aria-hidden="true">
+                        <svg viewBox="0 0 60 40"
+                             width="46"
+                             height="31"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2.4"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path pathLength="1" d="M56 34 C 38 40, 14 32, 5 7 M5 7 L 4 22 M5 7 L 19 13" />
+                        </svg>
+                        takes about a minute
+                    </p>
                 </div>
-                <div class="ledger-wrap reveal" style="--i:3">
-                    <div class="chip2 c1" aria-hidden="true"><i></i>Food · ₦2,400 added</div>
-                    <figure class="ledger"
-                            aria-label="Example of the Spendly dashboard, using sample data">
-                        <div class="lg-head"><span>December 2026</span><span class="lg-tag">Sample data</span></div>
-                        <div class="lg-total"><small>Spent this month</small><b class="lg-count"
-                                                                                data-to="186400">₦186,400.00</b></div>
-                        <div class="lg-bar" role="img" aria-label="53 percent of budget used">
-                            <i style="width:53%"></i>
-                        </div>
-                        <div class="lg-meta"><span>53% of ₦350,000.00</span><span>₦163,600.00 left</span></div>
-                        <ul class="lg-rows">
-                            <li style="--i:0"><span>Rent</span><span class="fill"></span><span>₦120,000.00</span></li>
-                            <li style="--i:1"><span>Food</span><span class="fill"></span><span>₦38,500.00</span></li>
-                            <li style="--i:2"><span>Transport</span><span class="fill"></span><span>₦14,200.00</span></li>
-                            <li style="--i:3"><span>Utilities</span><span class="fill"></span><span>₦13,700.00</span></li>
-                        </ul>
+                <div class="stack">
+                    <figure class="book" aria-label="A sample page from a Spendly cash book">
+                        <div class="stamp" aria-hidden="true">Sample</div>
+                        <figcaption class="b-title"><span>Cash book</span><b>December 2026</b></figcaption>
+                        <table class="b-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Particulars</th>
+                                    <th class="n">₦</th>
+                                    <th class="k">K</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="ink" style="--i:0">01</span></td>
+                                    <td><span class="ink" style="--i:0">Rent</span></td>
+                                    <td class="n"><span class="ink" style="--i:0">120,000</span></td>
+                                    <td class="k"><span class="ink" style="--i:0">00</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="ink" style="--i:1">03</span></td>
+                                    <td><span class="ink" style="--i:1">Food, market</span></td>
+                                    <td class="n"><span class="ink" style="--i:1">18,500</span></td>
+                                    <td class="k"><span class="ink" style="--i:1">00</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="ink" style="--i:2">05</span></td>
+                                    <td><span class="ink" style="--i:2">Light bill</span></td>
+                                    <td class="n"><span class="ink" style="--i:2">13,700</span></td>
+                                    <td class="k"><span class="ink" style="--i:2">00</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="ink" style="--i:3">08</span></td>
+                                    <td><span class="ink" style="--i:3">Suya night</span></td>
+                                    <td class="n"><span class="ink" style="--i:3">20,000</span></td>
+                                    <td class="k"><span class="ink" style="--i:3">00</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="ink" style="--i:4">10</span></td>
+                                    <td><span class="ink" style="--i:4">Transport</span></td>
+                                    <td class="n"><span class="ink" style="--i:4">14,200</span></td>
+                                    <td class="k"><span class="ink" style="--i:4">00</span></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="tot">
+                                    <td></td>
+                                    <td><span class="ink" style="--i:5">Total spent</span></td>
+                                    <td class="n">
+                                        <span class="ink" style="--i:5">186,400</span>
+                                        <svg class="circle"
+                                             viewBox="0 0 150 46"
+                                             preserveAspectRatio="none"
+                                             aria-hidden="true">
+                                            <path pathLength="1" vector-effect="non-scaling-stroke" d="M12 27 C 6 9, 58 3, 100 6 C 140 9, 148 31, 116 39 C 84 47, 22 45, 10 30 C 5 24, 12 19, 24 16" />
+                                        </svg>
+                                    </td>
+                                    <td class="k"><span class="ink" style="--i:5">00</span></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <p class="b-note"><span class="ink"
+                                                style="--i:6">53% of the ₦350,000 budget. fine. watch the rent.</span></p>
                     </figure>
-                    <div class="chip2 c2 warn" aria-hidden="true"><i></i>Alert at 80% of budget</div>
-                </div>
-            </section>
-            <div class="ticker" aria-label="Examples of things you can track">
-                <div class="tk-track">
-                    {% set cats = [
-                        "Rent",
-                        "Food",
-                        "Transport",
-                        "Airtime and data",
-                        "School fees",
-                        "Generator fuel",
-                        "Groceries",
-                        "Utilities",
-                        "Health",
-                        "Savings"
-                    ] %}
-                    {% for c in cats %}<span>{{ c }}</span>{% endfor %}
-                    {% for c in cats %}<span aria-hidden="true">{{ c }}</span>{% endfor %}
+                    <div class="receipt-wrap" aria-hidden="true">
+                        <div class="receipt">
+                            <p class="r-brand">SPENDLY</p>
+                            <p class="r-sub">BUDGET SLIP</p>
+                            <hr>
+                            <dl>
+                                <div>
+                                    <dt>BUDGET</dt>
+                                    <dd>
+                                        350,000.00
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>SPENT</dt>
+                                    <dd>
+                                        186,400.00
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>LEFT</dt>
+                                    <dd>
+                                        163,600.00
+                                    </dd>
+                                </div>
+                            </dl>
+                            <div class="r-bar">
+                                <i></i>
+                            </div>
+                            <p class="r-pct">53% USED</p>
+                            <div class="barcode"></div>
+                            <p class="r-sub">SAMPLE DATA · THANK YOU</p>
+                        </div>
+                    </div>
                 </div>
             </div>
-            {% include "_phone.html" %}
-            <section class="sec">
-                <h2 data-reveal>How a month goes</h2>
-                <ol class="steps">
-                    <li data-reveal>
-                        <span class="n">01</span>
-                        <h3>Log it when you spend it</h3>
-                        <p>Amount, category, and a note if you want one. Pick today or an earlier day. Future dates are blocked, so your totals stay honest.</p>
+        </header>
+        <section class="diary" aria-labelledby="diary-h">
+            <div class="diary-in">
+                <h2 id="diary-h" data-reveal>A month in the book</h2>
+                <p class="sub" data-reveal>what it’s actually like to use</p>
+                <ol class="entries">
+                    <li class="entry" data-reveal>
+                        <span class="d">1st</span>
+                        <p>Wrote down the rent. It’s the biggest thing every month, so it goes in first.</p>
+                        <span class="amt">₦120,000</span>
                     </li>
-                    <li data-reveal style="--d:.12s">
-                        <span class="n">02</span>
-                        <h3>Set one budget</h3>
-                        <p>A single number for the month. The page turns amber at 80% and red, with a clear message, once you pass it.</p>
+                    <li class="entry" data-reveal>
+                        <span class="d">3rd</span>
+                        <p>Lunch. Amount, category, done. Takes a few seconds, even on a phone.</p>
+                        <span class="amt">₦2,400</span>
                     </li>
-                    <li data-reveal style="--d:.24s">
-                        <span class="n">03</span>
-                        <h3>Look back, then start fresh</h3>
-                        <p>See the last six months and the running total for this one. Export a month to CSV, or clear it and start again.</p>
+                    <li class="entry" data-reveal>
+                        <span class="d">17th</span>
+                        <p>Crossed 80% of the budget. The page turned <mark class="amber">amber</mark>. I slowed down.</p>
+                        <span class="amt"></span>
+                    </li>
+                    <li class="entry" data-reveal>
+                        <span class="d">20th</span>
+                        <p>Opened the charts to see where it all went. Rent, mostly. Always rent.</p>
+                        <span class="amt"></span>
+                    </li>
+                    <li class="entry" data-reveal>
+                        <span class="d">24th</span>
+                        <p>Went over. The page turned <mark class="red">red</mark> and said so. Rude, but fair.</p>
+                        <span class="amt"></span>
+                    </li>
+                    <li class="entry" data-reveal>
+                        <span class="d">31st</span>
+                        <p>Printed a statement for the month. Looks official. It isn’t a bank’s, and it says that at the bottom.</p>
+                        <span class="amt"></span>
+                    </li>
+                    <li class="entry" data-reveal>
+                        <span class="d">1st</span>
+                        <p>New month, clean page. The old ones are still there if I want to look.</p>
+                        <span class="amt"></span>
                     </li>
                 </ol>
-            </section>
-            <section class="sec">
-                <h2 data-reveal>What’s inside</h2>
-                <dl class="feats">
-                    <div data-reveal>
-                        <dt>Budget alerts</dt>
-                        <dd>
-                            Amber at 80% of your budget. Red, with a banner, when you go over.
-                        </dd>
-                    </div>
-                    <div data-reveal style="--d:.1s">
-                        <dt>Charts that answer questions</dt>
-                        <dd>
-                            Spending by category, the last six months, and the running total for the current month.
-                        </dd>
-                    </div>
-                    <div data-reveal>
-                        <dt>Search and filters</dt>
-                        <dd>
-                            Find any expense by note or category, and narrow a month down in one click.
-                        </dd>
-                    </div>
-                    <div data-reveal style="--d:.1s">
-                        <dt>Your data, your account</dt>
-                        <dd>
-                            Export any month to CSV. Each account only ever sees its own expenses.
-                        </dd>
-                    </div>
-                    <div data-reveal>
-                        <dt>Quick to use</dt>
-                        <dd>
-                            Press N to add an expense and / to search. Works the same on a phone.
-                        </dd>
-                    </div>
-                    <div data-reveal style="--d:.1s">
-                        <dt>Light and dark</dt>
-                        <dd>
-                            Follows your device setting, with a switch if you prefer the other one.
-                        </dd>
-                    </div>
-                </dl>
-            </section>
-            <section class="sec band" data-reveal>
+            </div>
+        </section>
+        <section class="not">
+            <div class="not-in">
+                <div class="sticky" data-reveal>
+                    <h3>Things Spendly won’t do:</h3>
+                    <ul>
+                        <li>ask for your bank login</li>
+                        <li>show you ads</li>
+                        <li>email you at midnight</li>
+                        <li>judge the suya budget</li>
+                    </ul>
+                </div>
+                <div class="pull" data-reveal>
+                    <p>It adds things up, tells you when you’re close, and prints a tidy page you can show someone.</p>
+                    <p class="hand">That’s the whole job.</p>
+                </div>
+            </div>
+        </section>
+        <section class="final">
+            <div class="final-in">
                 <div>
                     <h2>Start with this month.</h2>
-                    <p class="lead">Add your first expense in under a minute.</p>
+                    <p>No card. No email. A username, a password, and you’re on page one.</p>
                 </div>
-                <a class="btn pri"
-                   href="{{ url_for('auth.register') }}">Create an account <span class="arr"
-                                                                                 aria-hidden="true">→</span></a>
-            </section>
-        </main>
-        <footer class="l-foot l-in">
-            <span>Spendly is a portfolio project built with Flask and SQLite, running in Docker on AWS.</span>
-            <a href="{{ url_for('auth.login') }}">Log in</a>
-        </footer>
+                <div class="final-cta">
+                    <a class="hm-btn" href="{{ url_for('auth.register') }}">Create an account</a>
+                    <span class="note" aria-hidden="true">page one is blank. go on.</span>
+                </div>
+            </div>
+            <footer class="foot">
+                <span>Spendly is a portfolio project built with Flask and SQLite, running in Docker on AWS.</span>
+                <a href="{{ url_for('auth.login') }}">Log in</a>
+            </footer>
+        </section>
     </div>
-    <script src="{{ url_for('static', filename='landing.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='home.js') }}" defer></script>
 {% endblock %}
